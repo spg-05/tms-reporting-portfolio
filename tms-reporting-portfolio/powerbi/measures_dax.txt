@@ -1,0 +1,18 @@
+
+-- Core DAX measures
+Total Sales := SUM(fact_sales[amount])
+
+YoY Sales % :=
+VAR Curr = [Total Sales]
+VAR Prev = CALCULATE([Total Sales], DATEADD('Date'[date_value], -1, YEAR))
+RETURN DIVIDE(Curr - Prev, Prev)
+
+Active Customers := DISTINCTCOUNT(fact_sales[customer_key])
+
+TopN Products Revenue :=
+VAR N = SELECTEDVALUE('TopN'[N], 5)
+RETURN
+SUMX(
+    TOPN(N, SUMMARIZE(dim_product, dim_product[product_key], "Rev", [Total Sales]), [Total Sales], DESC),
+    [Total Sales]
+)
